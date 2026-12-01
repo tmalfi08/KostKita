@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
 import Modal from '@/components/Modal';
@@ -24,9 +25,15 @@ export default function KamarPage() {
   const [hargaBulanan, setHargaBulanan] = useState('');
   const [status, setStatus] = useState('Tersedia');
 
+  const router = useRouter();
+
   useEffect(() => {
+    if (!localStorage.getItem('token')) {
+      router.push('/login');
+      return;
+    }
     fetchKamar();
-  }, []);
+  }, [router]);
 
   const fetchKamar = async () => {
     try {

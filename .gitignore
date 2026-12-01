@@ -1,0 +1,30 @@
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js build
+.next/
+**/.next/
+out/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Database local and backups
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+
+# Temporary files
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db

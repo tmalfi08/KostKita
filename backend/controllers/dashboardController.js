@@ -1,25 +1,40 @@
-const { Kamar, Penghuni, Pembayaran } = require('../models');
-const { Op } = require('sequelize');
+const { Kamar, Penghuni, Pembayaran, Property } = require('../models');
+
+const getOwnerScope = (user) => {
+  if (!user || user.role === 'SUPER_ADMIN') return {};
+  return { owner_id: user.id };
+};
 
 const getDashboardStats = async (req, res) => {
   try {
-    const totalKamar = await Kamar.count();
-    const kamarTersedia = await Kamar.count({ where: { status: 'Tersedia' } });
-    const kamarTerisi = await Kamar.count({ where: { status: 'Terisi' } });
-    const totalPenghuni = await Penghuni.count();
+    const scope = getOwnerScope(req.user);
 
-    // Calculate total payments status Lunas for the current month or overall total paid
-    const now = new Date();
-    const currentMonthName = now.toLocaleString('id-ID', { month: 'long' });
-    const currentYear = now.getFullYear();
+    const totalProperti = await Property.count({ where: scope });
+    const totalKamar = await Kamar.count({ where: scope });
+    const kamarTersedia = await Kamar.count({
+      where: { ...scope, status: ['Tersedia', 'AVAILABLE'] },
+    });
+    const kamarDipesan = await Kamar.count({
+      where: { ...scope, status: 'RESERVED' },
+    });
+    const kamarTerisi = await Kamar.count({
+      where: { ...scope, status: ['Terisi', 'OCCUPIED'] },
+    });
+    const kamarMaintenance = await Kamar.count({
+      where: { ...scope, status: 'MAINTENANCE' },
+    });
+    const totalPenghuni = await Penghuni.count({ where: scope });
 
-    // Sum of paid amounts (status = 'Lunas')
     const totalLunasSum = await Pembayaran.sum('jumlah', {
-      where: { status: 'Lunas' },
+      where: { ...scope, status: ['Lunas', 'PAID'] },
     });
 
-    // Recent payments for table display
+    const tagihanBelumLunas = await Pembayaran.count({
+      where: { ...scope, status: ['Belum Lunas', 'UNPAID', 'PENDING_VERIFICATION'] },
+    });
+
     const recentPembayaran = await Pembayaran.findAll({
+      where: scope,
       limit: 5,
       order: [['createdAt', 'DESC']],
       include: [
@@ -32,10 +47,14 @@ const getDashboardStats = async (req, res) => {
     });
 
     return res.json({
+      total_properti: totalProperti,
       total_kamar: totalKamar,
       kamar_tersedia: kamarTersedia,
+      kamar_dipesan: kamarDipesan,
       kamar_terisi: kamarTerisi,
+      kamar_maintenance: kamarMaintenance,
       total_penghuni: totalPenghuni,
+      tagihan_belum_lunas: tagihanBelumLunas,
       pembayaran_bulan_ini: totalLunasSum || 0,
       recent_pembayaran: recentPembayaran,
     });

@@ -2,17 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
 import api from '@/utils/api';
-import { Bed, CheckCircle, DoorClosed, Users, DollarSign, AlertCircle } from 'lucide-react';
+import { getStoredUser, getRedirectPathByRole } from '@/utils/auth';
+import { Bed, CheckCircle, DoorClosed, Users, DollarSign, AlertCircle, Building, Receipt, Clock } from 'lucide-react';
 
 export default function DashboardPage() {
   const [stats, setStats] = useState({
+    total_properti: 0,
     total_kamar: 0,
     kamar_tersedia: 0,
+    kamar_dipesan: 0,
     kamar_terisi: 0,
+    kamar_maintenance: 0,
     total_penghuni: 0,
+    tagihan_belum_lunas: 0,
     pembayaran_bulan_ini: 0,
     recent_pembayaran: [],
   });
@@ -22,8 +28,17 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const token = localStorage.getItem('token');
-    if (!token) {
+    const user = getStoredUser();
+    if (!token || !user) {
       router.push('/login');
+      return;
+    }
+    if (user.role !== 'ADMIN' && user.role !== 'SUPER_ADMIN') {
+      router.push(getRedirectPathByRole(user));
+      return;
+    }
+    if (user.role === 'ADMIN' && user.verification_status !== 'APPROVED') {
+      router.push('/admin/verification');
       return;
     }
 
@@ -36,8 +51,12 @@ export default function DashboardPage() {
       const res = await api.get('/dashboard');
       setStats(res.data);
     } catch (err) {
-      console.error('Error fetching dashboard:', err);
       if (err.response?.status === 401 || err.response?.status === 403) {
+        const msg = err.response?.data?.verification_status;
+        if (msg && msg !== 'APPROVED') {
+          router.push('/admin/verification');
+          return;
+        }
         localStorage.removeItem('token');
         router.push('/login');
       } else {
@@ -60,9 +79,9 @@ export default function DashboardPage() {
     <div className="flex min-h-screen bg-slate-50">
       <Sidebar />
       <div className="flex-1 flex flex-col">
-        <Navbar title="Dashboard" />
+        <Navbar title="Dashboard Pemilik Kos" />
 
-        <main className="p-8 flex-1 space-y-8">
+        <main className="p-6 md:p-8 flex-1 space-y-6">
           {error && (
             <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-center space-x-3 text-red-700 text-sm">
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
@@ -72,66 +91,104 @@ export default function DashboardPage() {
 
           {loading ? (
             <div className="flex items-center justify-center py-20">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
             </div>
           ) : (
             <>
               {/* Summary Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
-                {/* Total Kamar */}
-                <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 flex items-center space-x-4">
-                  <div className="bg-blue-100 text-blue-600 p-3.5 rounded-xl">
-                    <Bed className="w-7 h-7" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center space-x-4">
+                  <div className="bg-indigo-100 text-indigo-600 p-3 rounded-xl">
+                    <Building className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Kamar</p>
-                    <h3 className="text-2xl font-bold text-slate-800 mt-1">{stats.total_kamar}</h3>
+                    <p className="text-xs font-semibold text-slate-500 uppercase">Total Properti</p>
+                    <h3 className="text-2xl font-bold text-slate-800 mt-0.5">{stats.total_properti}</h3>
                   </div>
                 </div>
 
-                {/* Kamar Tersedia */}
-                <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 flex items-center space-x-4">
-                  <div className="bg-emerald-100 text-emerald-600 p-3.5 rounded-xl">
-                    <CheckCircle className="w-7 h-7" />
+                <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center space-x-4">
+                  <div className="bg-blue-100 text-blue-600 p-3 rounded-xl">
+                    <Bed className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kamar Tersedia</p>
-                    <h3 className="text-2xl font-bold text-slate-800 mt-1">{stats.kamar_tersedia}</h3>
+                    <p className="text-xs font-semibold text-slate-500 uppercase">Total Kamar</p>
+                    <h3 className="text-2xl font-bold text-slate-800 mt-0.5">{stats.total_kamar}</h3>
                   </div>
                 </div>
 
-                {/* Kamar Terisi */}
-                <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 flex items-center space-x-4">
-                  <div className="bg-amber-100 text-amber-600 p-3.5 rounded-xl">
-                    <DoorClosed className="w-7 h-7" />
+                <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center space-x-4">
+                  <div className="bg-emerald-100 text-emerald-600 p-3 rounded-xl">
+                    <CheckCircle className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kamar Terisi</p>
-                    <h3 className="text-2xl font-bold text-slate-800 mt-1">{stats.kamar_terisi}</h3>
+                    <p className="text-xs font-semibold text-slate-500 uppercase">Kamar Tersedia</p>
+                    <h3 className="text-2xl font-bold text-slate-800 mt-0.5">{stats.kamar_tersedia}</h3>
                   </div>
                 </div>
 
-                {/* Total Penghuni */}
-                <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 flex items-center space-x-4">
-                  <div className="bg-purple-100 text-purple-600 p-3.5 rounded-xl">
-                    <Users className="w-7 h-7" />
+                <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center space-x-4">
+                  <div className="bg-amber-100 text-amber-600 p-3 rounded-xl">
+                    <DoorClosed className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Penghuni</p>
-                    <h3 className="text-2xl font-bold text-slate-800 mt-1">{stats.total_penghuni}</h3>
+                    <p className="text-xs font-semibold text-slate-500 uppercase">Kamar Terisi</p>
+                    <h3 className="text-2xl font-bold text-slate-800 mt-0.5">{stats.kamar_terisi}</h3>
                   </div>
                 </div>
 
-                {/* Pembayaran Bulan Ini */}
-                <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 flex items-center space-x-4">
-                  <div className="bg-teal-100 text-teal-600 p-3.5 rounded-xl">
-                    <DollarSign className="w-7 h-7" />
+                <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center space-x-4">
+                  <div className="bg-cyan-100 text-cyan-600 p-3 rounded-xl">
+                    <Clock className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Lunas</p>
-                    <h3 className="text-lg font-bold text-slate-800 mt-1">{formatRupiah(stats.pembayaran_bulan_ini)}</h3>
+                    <p className="text-xs font-semibold text-slate-500 uppercase">Kamar Dipesan</p>
+                    <h3 className="text-2xl font-bold text-slate-800 mt-0.5">{stats.kamar_dipesan || 0}</h3>
                   </div>
                 </div>
+
+                <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center space-x-4">
+                  <div className="bg-purple-100 text-purple-600 p-3 rounded-xl">
+                    <Users className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500 uppercase">Penghuni Aktif</p>
+                    <h3 className="text-2xl font-bold text-slate-800 mt-0.5">{stats.total_penghuni}</h3>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center space-x-4">
+                  <div className="bg-rose-100 text-rose-600 p-3 rounded-xl">
+                    <Receipt className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500 uppercase">Belum Lunas</p>
+                    <h3 className="text-2xl font-bold text-slate-800 mt-0.5">{stats.tagihan_belum_lunas || 0}</h3>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex items-center space-x-4">
+                  <div className="bg-teal-100 text-teal-600 p-3 rounded-xl">
+                    <DollarSign className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500 uppercase">Total Lunas</p>
+                    <h3 className="text-lg font-bold text-slate-800 mt-0.5">{formatRupiah(stats.pembayaran_bulan_ini)}</h3>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick Actions */}
+              <div className="flex flex-wrap gap-3">
+                <Link href="/admin/properti" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700">
+                  Kelola Properti
+                </Link>
+                <Link href="/admin/permintaan" className="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-100">
+                  Permintaan Sewa
+                </Link>
+                <Link href="/admin/tagihan" className="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-100">
+                  Tagihan & Verifikasi Bayar
+                </Link>
               </div>
 
               {/* Table Pembayaran Terbaru */}

@@ -4,10 +4,13 @@ require('dotenv').config();
 
 const dialect = process.env.DB_DIALECT || 'sqlite';
 const dbHost = process.env.DB_HOST || 'localhost';
-const dbPort = parseInt(process.env.DB_PORT || 5432, 10);
+const dbPort = parseInt(process.env.DB_PORT || '5432', 10);
 const dbUser = process.env.DB_USER || 'postgres';
 const dbPassword = process.env.DB_PASSWORD || 'postgres';
 const dbName = process.env.DB_NAME || 'kostkita';
+const dbStorage = process.env.DB_STORAGE
+  ? path.resolve(__dirname, '..', process.env.DB_STORAGE)
+  : path.join(__dirname, '..', 'database.sqlite');
 
 let sequelize;
 
@@ -20,10 +23,10 @@ if (dialect === 'postgres') {
     logging: false,
   });
 } else {
-  console.log(`[Database] 💡 Menggunakan SQLite Database ('database.sqlite')`);
+  console.log(`[Database] 💡 Menggunakan SQLite Database ('${path.basename(dbStorage)}')`);
   sequelize = new Sequelize({
     dialect: 'sqlite',
-    storage: path.join(__dirname, '..', 'database.sqlite'),
+    storage: dbStorage,
     logging: false,
   });
 }
