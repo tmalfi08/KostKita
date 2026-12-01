@@ -6,7 +6,7 @@ import Link from 'next/link';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
 import api from '@/utils/api';
-import { formatRupiah, getToken } from '@/utils/auth';
+import { formatRupiah, getToken, getImageUrl } from '@/utils/auth';
 import { Search, MapPin, Building, Heart, Grid, List } from 'lucide-react';
 
 function MarketplaceContent() {
@@ -195,7 +195,7 @@ function MarketplaceContent() {
                 >
                   <div className={`${viewMode === 'list' ? 'sm:w-64 h-48 sm:h-auto' : 'h-48'} bg-slate-200 relative flex items-center justify-center flex-shrink-0 overflow-hidden`}>
                     {p.main_image ? (
-                      <img src={`http://localhost:5001${p.main_image}`} alt={p.name} className="w-full h-full object-cover" />
+                      <img src={getImageUrl(p.main_image)} alt={p.name} className="w-full h-full object-cover" />
                     ) : (
                       <Building className="w-12 h-12 text-slate-400" />
                     )}

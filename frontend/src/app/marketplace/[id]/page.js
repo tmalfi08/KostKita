@@ -6,7 +6,7 @@ import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
 import Modal from '@/components/Modal';
 import api from '@/utils/api';
-import { formatRupiah, getToken, getStoredUser } from '@/utils/auth';
+import { formatRupiah, getToken, getStoredUser, getImageUrl } from '@/utils/auth';
 import { MapPin, Building, Heart, Bed, CheckCircle, Phone, ShieldCheck, Star } from 'lucide-react';
 
 export default function PropertyDetailPage() {
@@ -136,7 +136,7 @@ export default function PropertyDetailPage() {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="h-64 sm:h-80 bg-slate-200 relative flex items-center justify-center">
             {property.main_image ? (
-              <img src={`http://localhost:5001${property.main_image}`} alt={property.name} className="w-full h-full object-cover" />
+              <img src={getImageUrl(property.main_image)} alt={property.name} className="w-full h-full object-cover" />
             ) : (
               <Building className="w-16 h-16 text-slate-400" />
             )}

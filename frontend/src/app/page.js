@@ -6,7 +6,7 @@ import Link from 'next/link';
 import PublicNavbar from '@/components/PublicNavbar';
 import PublicFooter from '@/components/PublicFooter';
 import api from '@/utils/api';
-import { formatRupiah } from '@/utils/auth';
+import { formatRupiah, getImageUrl } from '@/utils/auth';
 import { Search, MapPin, ShieldCheck, CreditCard, FileCheck2, Building, ArrowRight } from 'lucide-react';
 
 export default function HomePage() {
@@ -105,7 +105,7 @@ export default function HomePage() {
               >
                 <div className="h-48 bg-slate-200 relative flex items-center justify-center overflow-hidden">
                   {p.main_image ? (
-                    <img src={`http://localhost:5001${p.main_image}`} alt={p.name} className="w-full h-full object-cover" />
+                    <img src={getImageUrl(p.main_image)} alt={p.name} className="w-full h-full object-cover" />
                   ) : (
                     <Building className="w-12 h-12 text-slate-400" />
                   )}

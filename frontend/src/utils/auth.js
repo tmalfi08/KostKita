@@ -45,3 +45,11 @@ export function formatRupiah(number) {
     maximumFractionDigits: 0,
   }).format(number || 0);
 }
+
+export const BACKEND_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api').replace(/\/api\/?$/, '');
+
+export function getImageUrl(path) {
+  if (!path) return '';
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  return `${BACKEND_ORIGIN}${path}`;
+}

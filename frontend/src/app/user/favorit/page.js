@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
 import api from '@/utils/api';
-import { getToken, formatRupiah } from '@/utils/auth';
+import { getToken, formatRupiah, getImageUrl } from '@/utils/auth';
 import { Heart, MapPin, Building } from 'lucide-react';
 
 export default function UserFavoritPage() {
@@ -58,7 +58,7 @@ export default function UserFavoritPage() {
                   <div key={f.id} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                     <div className="h-40 bg-slate-200 flex items-center justify-center relative">
                       {p.main_image ? (
-                        <img src={`http://localhost:5001${p.main_image}`} alt={p.name} className="w-full h-full object-cover" />
+                        <img src={getImageUrl(p.main_image)} alt={p.name} className="w-full h-full object-cover" />
                       ) : (
                         <Building className="w-10 h-10 text-slate-400" />
                       )}

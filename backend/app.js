@@ -18,7 +18,10 @@ const supportRoutes = require('./routes/supportRoutes');
 const app = express();
 
 // Middleware
-const allowedOrigin = process.env.CORS_ORIGIN || '*';
+const rawOrigin = process.env.CORS_ORIGIN || '*';
+const allowedOrigin = rawOrigin.includes(',')
+  ? rawOrigin.split(',').map((o) => o.trim())
+  : rawOrigin;
 app.use(cors({ origin: allowedOrigin, credentials: true }));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));

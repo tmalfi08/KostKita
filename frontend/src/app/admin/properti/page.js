@@ -7,7 +7,7 @@ import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
 import Modal from '@/components/Modal';
 import api from '@/utils/api';
-import { getToken, getStoredUser, formatRupiah } from '@/utils/auth';
+import { getToken, getStoredUser, formatRupiah, getImageUrl } from '@/utils/auth';
 import { Plus, Edit, Trash2, Archive, Send, Eye, Building, MapPin } from 'lucide-react';
 
 export default function AdminPropertiPage() {
@@ -209,7 +209,7 @@ export default function AdminPropertiPage() {
                     <div className="h-40 bg-slate-200 relative flex items-center justify-center overflow-hidden">
                       {p.main_image ? (
                         <img
-                          src={`http://localhost:5001${p.main_image}`}
+                          src={getImageUrl(p.main_image)}
                           alt={p.name}
                           className="w-full h-full object-cover"
                         />
