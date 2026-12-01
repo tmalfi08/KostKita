@@ -14,7 +14,17 @@ const dbStorage = process.env.DB_STORAGE
 
 let sequelize;
 
-if (dialect === 'postgres') {
+if (process.env.DATABASE_URL) {
+  console.log('[Database] 🐘 Menggunakan PostgreSQL via DATABASE_URL');
+  sequelize = new Sequelize(process.env.DATABASE_URL, {
+    dialect: 'postgres',
+    logging: false,
+    dialectOptions:
+      process.env.DB_SSL === 'true'
+        ? { ssl: { require: true, rejectUnauthorized: false } }
+        : {},
+  });
+} else if (dialect === 'postgres') {
   console.log(`[Database] 🐘 Menggunakan PostgreSQL Database (${dbHost}:${dbPort}/${dbName})`);
   sequelize = new Sequelize(dbName, dbUser, dbPassword, {
     host: dbHost,
