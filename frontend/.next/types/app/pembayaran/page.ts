@@ -1,4 +1,4 @@
-// File: /Users/tmuhammadalfi/Kuliah/SEM5/KostKita/frontend/src/app/pembayaran/page.js
+// File: D:\Informatika\Semester 5\POPL\Prak\KostKita\frontend\src\app\pembayaran\page.js
 import * as entry from '../../../../src/app/pembayaran/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

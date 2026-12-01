@@ -1,5 +1,6 @@
 const app = require('./app');
 const { sequelize } = require('./models');
+const { runSafeMigrations } = require('./utils/migrate');
 const seedData = require('./seeders/seed');
 require('dotenv').config();
 
@@ -7,17 +8,17 @@ const PORT = process.env.PORT || 5000;
 
 async function startServer() {
   try {
-    // 1. Connect and synchronize models
+    // 1. Connect to database
     await sequelize.authenticate();
     console.log('[Sequelize] Koneksi ke Database berhasil terhubung.');
 
-    await sequelize.sync({ alter: false });
-    console.log('[Sequelize] Semua tabel (users, kamar, penghuni, pembayaran) tersinkronisasi.');
+    // 2. Run safe migrations & sync new tables
+    await runSafeMigrations();
 
-    // 2. Seed default data if empty
+    // 3. Seed default data if empty / backfill
     await seedData();
 
-    // 3. Start HTTP Server
+    // 4. Start HTTP Server
     const server = app.listen(PORT, () => {
       console.log(`===========================================`);
       console.log(`🚀 Server KostKita Backend Berjalan!`);
@@ -33,7 +34,6 @@ async function startServer() {
         console.error('❌ Server error:', err);
       }
     });
-
   } catch (error) {
     console.error('❌ Terjadi kesalahan saat menyalakan server backend:', error.message);
   }

@@ -7,6 +7,18 @@ const Penghuni = sequelize.define('Penghuni', {
     primaryKey: true,
     autoIncrement: true,
   },
+  property_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  owner_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  user_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
   nama: {
     type: DataTypes.STRING,
     allowNull: false,

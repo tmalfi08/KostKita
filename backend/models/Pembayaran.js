@@ -7,6 +7,18 @@ const Pembayaran = sequelize.define('Pembayaran', {
     primaryKey: true,
     autoIncrement: true,
   },
+  property_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  owner_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  user_id: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
   penghuni_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
@@ -28,7 +40,7 @@ const Pembayaran = sequelize.define('Pembayaran', {
     allowNull: false,
   },
   status: {
-    type: DataTypes.ENUM('Lunas', 'Belum Lunas'),
+    type: DataTypes.STRING,
     defaultValue: 'Belum Lunas',
     allowNull: false,
   },

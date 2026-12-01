@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
 import Modal from '@/components/Modal';
@@ -26,9 +27,15 @@ export default function PenghuniPage() {
   const [kamarId, setKamarId] = useState('');
   const [tanggalMasuk, setTanggalMasuk] = useState('');
 
+  const router = useRouter();
+
   useEffect(() => {
+    if (!localStorage.getItem('token')) {
+      router.push('/login');
+      return;
+    }
     fetchData();
-  }, []);
+  }, [router]);
 
   const fetchData = async () => {
     try {
