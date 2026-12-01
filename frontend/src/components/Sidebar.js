@@ -56,6 +56,7 @@ export default function Sidebar() {
         { name: 'Tagihan & Rekening', href: '/admin/tagihan', icon: Receipt },
         { name: 'Laporan & Pengaduan', href: '/admin/laporan', icon: FileText },
         { name: 'Notifikasi', href: '/notifikasi', icon: Bell },
+        { name: 'Profil', href: '/user/profil', icon: UserCircle },
       ];
     }
   } else {

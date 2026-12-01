@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Building2, Search, User, LayoutDashboard } from 'lucide-react';
-import { getStoredUser, getRedirectPathByRole } from '@/utils/auth';
+import { Building2, Search, User, LayoutDashboard, LogOut } from 'lucide-react';
+import { getStoredUser, getToken, clearAuth, getRedirectPathByRole } from '@/utils/auth';
 
 export default function PublicNavbar() {
   const [user, setUser] = useState(null);
@@ -12,8 +12,18 @@ export default function PublicNavbar() {
   const router = useRouter();
 
   useEffect(() => {
-    setUser(getStoredUser());
+    if (getToken()) {
+      setUser(getStoredUser());
+    } else {
+      setUser(null);
+    }
   }, []);
+
+  const handleLogout = () => {
+    clearAuth();
+    setUser(null);
+    router.push('/login');
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -52,13 +62,23 @@ export default function PublicNavbar() {
             Jelajahi Kos
           </Link>
           {user ? (
-            <Link
-              href={getRedirectPathByRole(user)}
-              className="inline-flex items-center space-x-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 shadow-sm"
-            >
-              <LayoutDashboard className="w-4 h-4" />
-              <span>Dashboard</span>
-            </Link>
+            <div className="flex items-center space-x-2">
+              <Link
+                href={getRedirectPathByRole(user)}
+                className="inline-flex items-center space-x-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 shadow-sm"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>Dashboard</span>
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="inline-flex items-center space-x-1 px-3 py-2 border border-slate-300 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-100"
+                title="Keluar / Ganti Akun"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Keluar</span>
+              </button>
+            </div>
           ) : (
             <>
               <Link
