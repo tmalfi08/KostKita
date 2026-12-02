@@ -1,1 +1,14 @@
+name: KostKita CI/CD
 
+on:
+  push:
+    branches:
+      - main
+      - feature/marketplace-ui
+      - feature/backend-auth
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
