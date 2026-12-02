@@ -14,7 +14,14 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
+
+  # ==========================================
+  # JOB 1: FRONTEND BUILD
+  # ==========================================
   frontend-build:
     name: Frontend Build
     runs-on: ubuntu-latest
@@ -28,14 +35,44 @@ jobs:
         with:
           node-version: 20
 
+      - name: Detect Frontend Directory
+        id: frontend
+        shell: bash
+        run: |
+          if [ -f "frontend/package.json" ]; then
+            echo "dir=frontend" >> $GITHUB_OUTPUT
+            echo "Frontend ditemukan di folder frontend/"
+          elif [ -f "package.json" ]; then
+            echo "dir=." >> $GITHUB_OUTPUT
+            echo "Frontend ditemukan di root repository"
+          else
+            echo "Frontend package.json tidak ditemukan"
+            exit 1
+          fi
+
       - name: Install Frontend Dependencies
-        run: npm ci
-        working-directory: frontend
+        shell: bash
+        run: |
+          cd "${{ steps.frontend.outputs.dir }}"
+
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
 
       - name: Build Frontend
-        run: npm run build
-        working-directory: frontend
+        shell: bash
+        run: |
+          cd "${{ steps.frontend.outputs.dir }}"
+          npm run build
 
+      - name: Frontend Build Success
+        run: echo "Frontend berhasil di-build!"
+
+  # ==========================================
+  # JOB 2: BACKEND DEPENDENCY CHECK
+  # ==========================================
   backend-check:
     name: Backend Dependency Check
     runs-on: ubuntu-latest
@@ -49,10 +86,42 @@ jobs:
         with:
           node-version: 20
 
+      - name: Detect Backend Directory
+        id: backend
+        shell: bash
+        run: |
+          if [ -f "backend/package.json" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "dir=backend" >> $GITHUB_OUTPUT
+            echo "Backend ditemukan di folder backend/"
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "Backend belum tersedia pada branch ini."
+          fi
+
       - name: Install Backend Dependencies
-        run: npm ci
-        working-directory: backend
+        if: steps.backend.outputs.exists == 'true'
+        shell: bash
+        run: |
+          cd "${{ steps.backend.outputs.dir }}"
+
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
 
       - name: Run Backend Tests
-        run: npm test --if-present
-        working-directory: backend
+        if: steps.backend.outputs.exists == 'true'
+        shell: bash
+        run: |
+          cd "${{ steps.backend.outputs.dir }}"
+          npm test --if-present
+
+      - name: Backend Check Success
+        if: steps.backend.outputs.exists == 'true'
+        run: echo "Backend dependency check berhasil!"
+
+      - name: Backend Not Available
+        if: steps.backend.outputs.exists == 'false'
+        run: echo "Backend tidak tersedia pada branch ini, pemeriksaan dilewati."
